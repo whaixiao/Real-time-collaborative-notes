@@ -1,24 +1,72 @@
-import { signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "../firebase";
+import { useState } from 'react';
+import { signInWithPopup } from 'firebase/auth';
+import { FirebaseError } from 'firebase/app';
+import { auth, googleProvider } from '../firebase';
 
-export const Login = () => {
+const FEATURES = [
+  ['⚡', 'Sincronización en tiempo real', 'Los cambios aparecen al instante en todos los dispositivos.'],
+  ['👥', 'Colaboración por enlace', 'Comparte una nota y edítala con otras personas a la vez.'],
+  ['🔒', 'Privadas por defecto', 'Solo tú y quien tenga el enlace podéis acceder.'],
+];
+
+export function Login() {
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
   const handleSignIn = async () => {
+    setError('');
+    setLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error("Error al iniciar sesión:", error);
+    } catch (err) {
+      const code = err instanceof FirebaseError ? err.code : '';
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        setError(
+          code === 'auth/popup-blocked'
+            ? 'El navegador ha bloqueado la ventana emergente. Permítela e inténtalo de nuevo.'
+            : 'No se pudo iniciar sesión. Inténtalo de nuevo.',
+        );
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '50px' }}>
-      <h2>Notas Colaborativas</h2>
-      <button 
-        onClick={handleSignIn}
-        style={{ padding: '10px 20px', fontSize: '16px', cursor: 'pointer' }}
-      >
-        Iniciar sesión con Google
-      </button>
+    <div className="min-h-screen grid place-items-center p-4 bg-gradient-to-b from-indigo-50 to-stone-50">
+      <div className="max-w-md w-full text-center">
+        <h1 className="text-4xl font-bold tracking-tight">
+          📝 Notas<span className="text-indigo-600">Live</span>
+        </h1>
+        <p className="mt-3 text-stone-600">Notas colaborativas en tiempo real.</p>
+
+        <ul className="mt-8 space-y-3 text-left">
+          {FEATURES.map(([icon, title, text]) => (
+            <li key={title} className="flex gap-3 bg-white border border-stone-200 rounded-xl p-4">
+              <span className="text-2xl" aria-hidden>{icon}</span>
+              <div>
+                <p className="font-semibold">{title}</p>
+                <p className="text-sm text-stone-600">{text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        <button
+          onClick={handleSignIn}
+          disabled={loading}
+          className="mt-8 w-full flex items-center justify-center gap-3 bg-white border border-stone-300 hover:bg-stone-50 disabled:opacity-60 rounded-lg px-4 py-3 font-medium shadow-sm transition-colors"
+        >
+          <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden>
+            <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
+            <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
+            <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
+            <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
+          </svg>
+          {loading ? 'Abriendo Google…' : 'Continuar con Google'}
+        </button>
+        <p role="alert" className="mt-3 min-h-5 text-sm text-red-600">{error}</p>
+      </div>
     </div>
   );
-};
+}
