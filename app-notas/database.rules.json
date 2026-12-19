@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "notes": {
+      "$noteId": {
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+        ".write": "auth != null && ((!data.exists() && newData.child('ownerId').val() === auth.uid) || (data.child('members').child(auth.uid).exists() && (newData.exists() || data.child('ownerId').val() === auth.uid)))",
+        ".validate": "!newData.exists() || newData.hasChildren(['ownerId', 'members'])",
+        "ownerId": {
+          ".validate": "!data.exists() || newData.val() === data.val()"
+        },
+        "title": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "content": {
+          ".validate": "newData.isString() && newData.val().length <= 100000"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && data.parent().parent().child('ownerId').exists()",
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      }
+    },
+    "userNotes": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "presence": {
+      "$noteId": {
+        ".read": "auth != null && root.child('notes').child($noteId).child('members').child(auth.uid).exists()",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      }
+    }
+  }
+}
