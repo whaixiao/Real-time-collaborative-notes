@@ -8,6 +8,8 @@
 
 Aplicación de notas donde varias personas editan la misma nota a la vez y ven los cambios de los demás al instante. Construida con React + TypeScript sobre Firebase Realtime Database y Authentication.
 
+<p align="center"><img src="docs/screenshots/login.png" alt="Pantalla de inicio de NotasLive" width="640"></p>
+
 ## ✨ Funcionalidades
 
 - **Varias notas por usuario**: crear, buscar (por título y contenido), vista previa y borrar.
